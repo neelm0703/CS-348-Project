@@ -3,3 +3,4 @@
 docs/
 *.db
 .env
+DEPLOYMENT.md

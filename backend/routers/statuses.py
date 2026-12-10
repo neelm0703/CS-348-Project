@@ -99,7 +99,7 @@ def delete_status(status_id: int, user_id: int = Depends(get_current_user_id), d
     try:
         db.commit()
     except IntegrityError:
-        # Applications or StatusHistory rows still reference this status
+        # Applications still reference this status
         db.rollback()
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
