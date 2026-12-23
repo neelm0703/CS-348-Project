@@ -57,14 +57,10 @@ export const api = {
   signup: ({ name, email, password }) => request('POST', '/api/auth/signup', { name, email, password }),
   logout: () => request('POST', '/api/auth/logout'),
 
-  // One request, so the list and the counts come from the same database snapshot
-  // and always agree. Resolves to { applications, report }.
-  listApplicationsWithReport: (filters) => request('GET', `/api/applications${buildQuery(filters)}`),
+  listApplications: (filters) => request('GET', `/api/applications${buildQuery(filters)}`),
   createApplication: (body) => request('POST', '/api/applications', body),
   updateApplication: (id, body) => request('PUT', `/api/applications/${id}`, body),
   deleteApplication: (id) => request('DELETE', `/api/applications/${id}`),
 
   listStatuses: () => request('GET', '/api/statuses'),
-  createStatus: (name) => request('POST', '/api/statuses', { name }),
-  deleteStatus: (id) => request('DELETE', `/api/statuses/${id}`),
 }

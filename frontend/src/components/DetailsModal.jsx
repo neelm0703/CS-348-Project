@@ -3,10 +3,9 @@ import { api, ApiError } from '../lib/api.js'
 import { safeHref } from '../lib/links.js'
 import { CloseButton } from './Modal.jsx'
 import StatusTag from './StatusTag.jsx'
-import { withDefaultFlag } from '../lib/statusColors.js'
 
 // Shows the row the dashboard already has; no extra request.
-export default function DetailsModal({ application: a, statuses, onClose, onEdit, onDeleted, onSessionExpired }) {
+export default function DetailsModal({ application: a, onClose, onEdit, onDeleted, onSessionExpired }) {
   const [confirming, setConfirming] = useState(false)
   const [pending, setPending] = useState(false)
   const [error, setError] = useState(null)
@@ -51,7 +50,7 @@ export default function DetailsModal({ application: a, statuses, onClose, onEdit
       <div className="modal-body">
         <dl className="detail-grid">
           <dt>Status</dt>
-          <dd><StatusTag status={withDefaultFlag(statuses, a.status_id, a.status)} /></dd>
+          <dd><StatusTag name={a.status} /></dd>
           <dt>Portal</dt>
           <dd>
             {!a.portal_url && <span className="none">None</span>}

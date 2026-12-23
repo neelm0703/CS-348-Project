@@ -1,7 +1,6 @@
 import StatusTag from './StatusTag.jsx'
-import { withDefaultFlag } from '../lib/statusColors.js'
 
-export default function ApplicationsTable({ applications, statuses, onOpen }) {
+export default function ApplicationsTable({ applications, onOpen }) {
   function onKeyDown(e, application) {
     if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault()
@@ -31,7 +30,7 @@ export default function ApplicationsTable({ applications, statuses, onOpen }) {
                   </span>
                 </td>
                 <td>{a.role}</td>
-                <td><StatusTag status={withDefaultFlag(statuses, a.status_id, a.status)} /></td>
+                <td><StatusTag name={a.status} /></td>
               </tr>
             ))}
           </tbody>

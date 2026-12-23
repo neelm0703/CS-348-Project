@@ -1,6 +1,4 @@
 from pydantic import BaseModel, Field, field_validator
-from typing import List
-from schemas.application_status import StatusCount
 
 class ApplicationCreate(BaseModel):
     role: str = Field(min_length=1, max_length=255)
@@ -24,7 +22,3 @@ class ApplicationUpdate(ApplicationCreate):
 class ApplicationRead(ApplicationCreate):
     application_id: int
     status: str
-
-class ApplicationsWithReport(BaseModel):
-    applications: List[ApplicationRead]
-    report: List[StatusCount]

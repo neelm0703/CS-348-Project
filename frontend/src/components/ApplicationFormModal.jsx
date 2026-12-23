@@ -15,20 +15,19 @@ function initialForm(mode, application, statuses) {
     }
   }
   // Found by name, not ID, so it doesn't depend on seeding order.
-  const applied = statuses.find((s) => s.is_default && s.name === 'Applied')
+  const applied = statuses.find((s) => s.name === 'Applied')
   return { company: '', role: '', status_id: applied?.status_id ?? null, portal_url: '', notes: '' }
 }
 
 function errorMessage(err) {
   if (!(err instanceof ApiError)) return 'Something went wrong. Try again.'
-  if (err.status === 404 && /status/i.test(err.detail)) return 'That status no longer exists. Choose another one.'
   if (err.status === 404) return 'This application no longer exists.'
   if (err.status === 422) return err.detail
   return 'Something went wrong. Try again.'
 }
 
 // Screens 5 (create) and 6 (edit). Edit sends every field (PUT).
-export default function ApplicationFormModal({ mode, application, statuses, onClose, onCancel, onSaved, onStatusesChanged, onSessionExpired }) {
+export default function ApplicationFormModal({ mode, application, statuses, onClose, onCancel, onSaved, onSessionExpired }) {
   const [form, setForm] = useState(() => initialForm(mode, application, statuses))
   const [errors, setErrors] = useState({})
   const [submitted, setSubmitted] = useState(false)
@@ -90,7 +89,7 @@ export default function ApplicationFormModal({ mode, application, statuses, onCl
         <div className="field">
           <label className="lbl" htmlFor="f-status">Status</label>
           <StatusDropdown id="f-status" statuses={statuses} value={form.status_id} invalid={Boolean(errors.status_id)}
-            onChange={(id) => update('status_id', id)} onCreated={onStatusesChanged} onSessionExpired={onSessionExpired} />
+            onChange={(id) => update('status_id', id)} />
           {errors.status_id && <div className="field-error">{errors.status_id}</div>}
         </div>
         {text('portal_url', <>Portal link <span className="opt-note">(optional)</span></>, { type: 'url', placeholder: 'https://', inputMode: 'url' })}

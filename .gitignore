@@ -1,6 +1,7 @@
 .DS_Store
 .superpowers/
 docs/
+data/
 *.db
 .env
 DEPLOYMENT.md

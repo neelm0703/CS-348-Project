@@ -36,14 +36,14 @@ describe('request', () => {
   })
 
   test('returns parsed JSON and sends a JSON body with same-origin credentials', async () => {
-    const fn = mockFetch(201, '{"status_id":9,"name":"Onsite"}')
-    expect(await request('POST', '/api/statuses', { name: 'Onsite' })).toEqual({ status_id: 9, name: 'Onsite' })
+    const fn = mockFetch(201, '{"id":9,"name":"Acme"}')
+    expect(await request('POST', '/api/x', { name: 'Acme' })).toEqual({ id: 9, name: 'Acme' })
     const [path, init] = fn.mock.calls[0]
-    expect(path).toBe('/api/statuses')
+    expect(path).toBe('/api/x')
     expect(init.method).toBe('POST')
     expect(init.credentials).toBe('same-origin')
     expect(init.headers['Content-Type']).toBe('application/json')
-    expect(init.body).toBe('{"name":"Onsite"}')
+    expect(init.body).toBe('{"name":"Acme"}')
   })
 
   test('throws ApiError with status and string detail', async () => {

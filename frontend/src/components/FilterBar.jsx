@@ -7,7 +7,7 @@ export default function FilterBar({ statuses, applied, onApply, onClear }) {
   const [draft, setDraft] = useState(applied)
 
   // Keep the draft in step when the applied filters change from outside
-  // (Clear in the empty state, or a deleted status being dropped).
+  // (Clear in the empty state).
   useEffect(() => setDraft(applied), [applied])
 
   function submit(e) {

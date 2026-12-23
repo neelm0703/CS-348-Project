@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import StatusTag from './StatusTag.jsx'
 
-// Checkbox list of every visible status. Only picks statuses; it never creates them.
+// Checkbox list of every status.
 export default function StatusMultiSelect({ statuses, value, onChange }) {
   const [open, setOpen] = useState(false)
   const wrapRef = useRef(null)
@@ -51,7 +51,7 @@ export default function StatusMultiSelect({ statuses, value, onChange }) {
           {statuses.map((s) => (
             <label key={s.status_id} className="opt check-opt">
               <input type="checkbox" checked={value.includes(s.status_id)} onChange={() => toggle(s.status_id)} />
-              <StatusTag status={s} />
+              <StatusTag name={s.name} />
             </label>
           ))}
         </div>

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { api, ApiError } from '../lib/api.js'
 import { describeFilters, EMPTY_FILTERS, hasFilters } from '../lib/filters.js'
+import { countByStatus } from '../lib/counts.js'
 import TopBar from './TopBar.jsx'
 import CountsPanel from './CountsPanel.jsx'
 import FilterBar from './FilterBar.jsx'
@@ -9,42 +10,35 @@ import EmptyState from './EmptyState.jsx'
 import Modal from './Modal.jsx'
 import DetailsModal from './DetailsModal.jsx'
 import ApplicationFormModal from './ApplicationFormModal.jsx'
-import EditStatusesPanel from './EditStatusesPanel.jsx'
 
-// Owns all server data. Every change calls refresh(), which reloads the
-// statuses, then the list and the counts together in one request (one
-// REPEATABLE READ transaction on the server), so the two always agree.
+// Owns all server data. Every change calls refresh(), which reloads the list.
+// The counts are worked out from that list, so the two always agree.
 export default function Dashboard({ user, onLoggedOut }) {
   const [applications, setApplications] = useState([])
-  const [report, setReport] = useState([])
   const [statuses, setStatuses] = useState([])
   const [applied, setApplied] = useState(EMPTY_FILTERS)
   const [loaded, setLoaded] = useState(false)
   const [loadError, setLoadError] = useState(null)
-  const [editingStatuses, setEditingStatuses] = useState(false)
-  const [leftEditMode, setLeftEditMode] = useState(false)
   const [modal, setModal] = useState(null) // null | {type: 'details'|'create'|'edit', application?}
 
   const appliedRef = useRef(applied)
   const requestId = useRef(0)
+  const statusesRef = useRef(null) // null until the first successful load
 
   const refresh = useCallback(async (filters = appliedRef.current) => {
     const id = ++requestId.current
     try {
-      // Statuses first, so a deleted status can be dropped from the filters
-      // before the list and counts are fetched with them.
-      const nextStatuses = await api.listStatuses()
-      const known = new Set(nextStatuses.map((s) => s.status_id))
-      const kept = filters.statuses.filter((s) => known.has(s))
-      const nextFilters = kept.length === filters.statuses.length ? filters : { ...filters, statuses: kept }
-      const { applications: nextApplications, report: nextReport } =
-        await api.listApplicationsWithReport(nextFilters)
+      // Statuses never change, so they're only fetched until the first load succeeds.
+      const [nextStatuses, nextApplications] = await Promise.all([
+        statusesRef.current ?? api.listStatuses(),
+        api.listApplications(filters),
+      ])
       if (id !== requestId.current) return // a newer refresh has started
-      appliedRef.current = nextFilters
-      setApplied(nextFilters)
+      statusesRef.current = nextStatuses
+      appliedRef.current = filters
+      setApplied(filters)
       setStatuses(nextStatuses)
       setApplications(nextApplications)
-      setReport(nextReport)
       setLoadError(null)
       setLoaded(true)
     } catch (err) {
@@ -92,24 +86,14 @@ export default function Dashboard({ user, onLoggedOut }) {
 
         {loaded && (
           <>
-            {editingStatuses ? (
-              <EditStatusesPanel
-                statuses={statuses}
-                onDone={() => { setEditingStatuses(false); setLeftEditMode(true) }}
-                onChanged={() => refresh()}
-                onSessionExpired={onLoggedOut}
-              />
-            ) : (
-              <CountsPanel report={report} statuses={statuses} focusEdit={leftEditMode}
-                onEdit={() => setEditingStatuses(true)} />
-            )}
+            <CountsPanel counts={countByStatus(statuses, applications)} />
 
             <section className="panel">
               {(count > 0 || filtered) && (
                 <FilterBar statuses={statuses} applied={applied} onApply={applyFilters} onClear={clearFilters} />
               )}
               {count > 0 ? (
-                <ApplicationsTable applications={applications} statuses={statuses} onOpen={openDetails} />
+                <ApplicationsTable applications={applications} onOpen={openDetails} />
               ) : (
                 <EmptyState
                   variant={filtered ? 'filtered' : 'none'}
@@ -128,7 +112,6 @@ export default function Dashboard({ user, onLoggedOut }) {
           {modal.type === 'details' && (
             <DetailsModal
               application={modal.application}
-              statuses={statuses}
               onClose={closeModal}
               onEdit={() => setModal({ type: 'edit', application: modal.application })}
               onDeleted={afterChange}
@@ -144,7 +127,6 @@ export default function Dashboard({ user, onLoggedOut }) {
               onClose={closeModal}
               onCancel={() => setModal({ type: 'details', application: modal.application })}
               onSaved={afterChange}
-              onStatusesChanged={() => refresh()}
               onSessionExpired={onLoggedOut}
             />
           )}

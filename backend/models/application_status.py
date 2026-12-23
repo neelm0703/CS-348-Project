@@ -7,12 +7,7 @@ class ApplicationStatus(Base):
     __tablename__ = "ApplicationStatuses"
 
     status_id: Mapped[int] = mapped_column(primary_key=True)
-    user_id: Mapped[int | None] = mapped_column(ForeignKey("Users.user_id", ondelete="CASCADE"))
-    name: Mapped[str] = mapped_column(String(50))
-
-    __table_args__ = (
-        UniqueConstraint('user_id', 'name', name='uq_user_status_name'),
-    )
+    name: Mapped[str] = mapped_column(String(50), unique=True)
 
 event.listen(
     ApplicationStatus.__table__,
